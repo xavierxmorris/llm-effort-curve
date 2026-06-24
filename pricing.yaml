@@ -1,0 +1,13 @@
+# Pricing override (USD per 1,000,000 tokens): [input, output].
+# PRICES CHANGE OFTEN - update these from the current provider pricing pages
+# before trusting absolute cost numbers. Relative shape of the curve is robust
+# even if absolute prices drift.
+#
+# Usage: effortcurve sweep --prices pricing.yaml ...
+
+gpt-5.1: [1.25, 10.00]
+gpt-5.1-mini: [0.25, 2.00]
+claude-opus-4-8: [5.00, 25.00]
+claude-sonnet-4-6: [3.00, 15.00]
+claude-haiku-4-5: [1.00, 5.00]
+mock-sim-1: [0.50, 1.50]

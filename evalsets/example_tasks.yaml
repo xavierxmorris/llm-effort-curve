@@ -1,0 +1,98 @@
+# Example eval set for the effort-curve harness.
+#
+# Each task has: id, prompt, difficulty (easy|medium|hard), and a grader spec.
+# Optional: system, reference, expects_verification, parts, mock_answer.
+#
+# `mock_answer` is ONLY used by the credential-free mock provider: it is a
+# response guaranteed to satisfy this task's grader, so the demo curve reflects
+# the simulated quality model rather than the mock's inability to really answer.
+# Real providers ignore it.
+#
+# Keep difficulty labels honest - the segmented (per-difficulty) curve is the
+# most useful output, and it's only as good as these labels.
+
+tasks:
+  # --- easy: should plateau (already high at low effort) ----------------
+  - id: capital-france
+    prompt: "What is the capital of France? Answer with just the city name."
+    difficulty: easy
+    reference: "Paris"
+    grader: {type: contains, value: "Paris"}
+    mock_answer: "Paris"
+
+  - id: add-small
+    prompt: "What is 17 + 25? Reply with the number only."
+    difficulty: easy
+    reference: "42"
+    grader: {type: numeric, value: 42}
+    mock_answer: "42"
+
+  - id: json-echo
+    prompt: 'Return a JSON object with a single key "status" set to "ok".'
+    difficulty: easy
+    grader: {type: json_path_equals, path: "status", value: "ok"}
+    mock_answer: '{"status": "ok"}'
+
+  # --- medium: curve climbs then flattens -------------------------------
+  - id: prime-count
+    prompt: "How many prime numbers are there below 20? Reply with the count as a number."
+    difficulty: medium
+    reference: "8"
+    grader: {type: numeric, value: 8}
+    mock_answer: "8"
+
+  - id: regex-email
+    prompt: "Give a regular expression that matches a basic email address. Wrap it in backticks."
+    difficulty: medium
+    grader: {type: regex, pattern: "@"}
+    mock_answer: "`^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$`"
+
+  - id: bugfix-verify
+    prompt: >
+      The function below crashes on empty input. Fix it, then verify by running
+      the tests. def first(xs): return xs[0]
+    difficulty: medium
+    expects_verification: true
+    reference: "if not xs"
+    grader: {type: contains, value: "if"}
+    mock_answer: "def first(xs): return xs[0] if xs else None"
+
+  # --- hard: keeps paying off toward high effort ------------------------
+  - id: dp-explain
+    prompt: >
+      Explain why the greedy algorithm fails for the 0/1 knapsack problem and
+      give a small counterexample with item weights, values, and the capacity.
+    difficulty: hard
+    reference: "greedy"
+    grader: {type: contains_any, values: ["counterexample", "greedy", "optimal"]}
+    parts: 3
+    mock_answer: >
+      Greedy by value/weight is not optimal for 0/1 knapsack. Counterexample:
+      capacity 4, items (w2,v3),(w3,v4),(w4,v5); greedy picks the ratio-best item
+      but the optimal set differs.
+
+  - id: sql-window
+    prompt: >
+      Write a SQL query that returns, per department, the employee with the
+      highest salary, using a window function. Use a table employees(id, name,
+      dept, salary).
+    difficulty: hard
+    reference: "ROW_NUMBER"
+    grader: {type: regex, pattern: "(?i)(row_number|rank)\\s*\\(\\)\\s*over"}
+    parts: 2
+    mock_answer: >
+      SELECT id, name, dept, salary FROM (SELECT *, ROW_NUMBER() OVER (PARTITION
+      BY dept ORDER BY salary DESC) rn FROM employees) t WHERE rn = 1;
+
+  - id: refactor-verify
+    prompt: >
+      Refactor this to remove duplication and add input validation, then run the
+      test suite to confirm nothing broke.
+      def area_sq(s): return s*s
+      def area_rect(w,h): return w*h
+    difficulty: hard
+    expects_verification: true
+    reference: "def"
+    grader: {type: contains, value: "def"}
+    parts: 2
+    mock_answer: "def area(w, h=None): return w*w if h is None else w*h"

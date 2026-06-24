@@ -1,0 +1,4 @@
+# Optional provider SDKs. Install the ones you need.
+openai>=1.40
+anthropic>=0.40
+azure-identity>=1.17

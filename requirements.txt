@@ -1,0 +1,13 @@
+# Core runtime (needed for the mock pipeline and analysis):
+matplotlib>=3.8
+pyyaml>=6.0
+
+# Provider SDKs are OPTIONAL - install only the stack(s) you'll call live.
+# The mock provider needs none of these.
+#
+#   pip install openai                 # OpenAI + Azure OpenAI
+#   pip install anthropic              # Anthropic
+#   pip install azure-identity         # Azure keyless (Entra ID) auth
+#
+# Or install everything:
+#   pip install -r requirements-providers.txt

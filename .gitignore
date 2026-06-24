@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Harness outputs
+runs/
+*.jsonl
+!evalsets/*.yaml
+# ...but keep the committed sample report so analyze/annotate work out-of-the-box
+!docs/sample_report/runs.jsonl
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
